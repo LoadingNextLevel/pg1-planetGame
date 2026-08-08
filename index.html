@@ -1,0 +1,114 @@
+<!doctype html>
+
+<html lang="en-us">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" charset="utf-8">
+
+        <title>CANVAS TESTS</title>
+
+        <!-- Load external CSS styles -->
+        <link rel="stylesheet" href="styles.css">
+
+    </head>
+
+    <body style="height:fit-contentwidth;">
+
+        
+        <!-- Resource Inventory Container -->
+        <header class="ContainerDecor" style="display:block;">
+            <h3 id="resourceInventoryDisplay">
+                Metals: 0 || Minerals: 0 || Polymers: 0 || Energy: 0 || Water: 0
+            </h3>
+        </header>
+
+        <!-- Canvas Render -->
+        <canvas id="gl-canvas" width="512" height="512">
+        </canvas>
+
+        <div style="display:flex;flex-direction:row;justify-content:space-between;height:75vh;">
+            <!--Facility Production Menu-->
+            <div class="ContainerDecor" id="constructAndFacilitiesRow" style="display:flex;flex-direction:column;overflow:clip;width:25vw;">
+                
+                <h2>
+                    <!--Facility Production Tabs-->
+                    <nav style="display:flex;flex-direction:row;justify-content:space-between;">
+                        <a onclick="switchTabs('Construction-Container',['Construction-Container','Facility-Container'])"><img title="Construction" alt="🏗️"></img></a>
+                        <a onclick="switchTabs('Facility-Container',['Construction-Container','Facility-Container'])"><img title="Facilities" alt="🏭"></img></a>
+                        <a onclick=""><img title="Filter" alt="🔍"></img></a>
+                    </nav>
+                    <!--Facility Filters-->
+                    <!--
+                    <nav style="border-top:white solid 1px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;">
+                        <a title="Energy Generation"><img alt="⚡"></img></a>
+                        <a title="Mining Facilities"><img alt="💎"></img></a>
+                        <a title="Material Refinement"><img alt="⚙️"></img></a>
+                        <a title="Atmospheric Adjustment"><img alt="☁️"></img></a>
+                        <a title="Temperature Managment"><img alt="🔥"></img></a>
+                        <a title="Water Induction"><img alt="🌊"></img></a>
+                        <a title="Biomass Seeding"><img alt="🌱"></img></a>
+                        <a title="Pollution Mitigation"><img alt="♻️"></img></a>
+                    </nav>
+                    -->
+                </h2>
+
+                <!-- Facility Contruction Container -->
+                <div id="Construction-Container" class="" style="height:100%;overflow-y:scroll;">
+                    <details class="productionSelectionContainer" id="constructFacilityContainer">
+                    <summary>Facilities</summary>
+                        
+                    </details>
+                    <details class="productionSelectionContainer" id="constructProjectContainer">
+                    <summary>Projects</summary>
+                        <section>No projects available.</section>
+                    </details>
+                </div>
+
+                <!-- Facility Control Container -->
+                <div id="Facility-Container" class="" style="height:0px;overflow-y:hidden;">
+                    <div id="facilityContainer">
+                    </div>
+                </div>
+            </div>    
+
+            <!-- Planet Conditions & Events Container -->
+            <div style="display:flex;flex-direction:column;height:100%;">
+                <!-- Planet Conditions Container -->
+                <div class="ContainerDecor" style="width:25vw;display:flex;flex-direction:column;overflow:clip;width:25vw;flex-grow:1;">
+                    <h2>Conditions/Events:</h2>
+                    <p id="planetConditions">Placeholder Planet Conditions:</p>
+                </div>
+
+                <!-- Production Queue -->
+                <div class="ContainerDecor" style="width:25vw;display:none;flex-direction:column;overflow:hidden;width:25vw;flex-grow:1;">
+                    <h2>Production Queue:</h2>
+                    <div id="productionQueueContainer" style="overflow-y:scroll;flex-direction:column;display:flex;flex-grow:1;">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+
+        <!-- Debug GameTime View -->
+        <header>
+			<h3 style="">Game Time: <span id="dynamicValue">Initial Value</span></h3>
+		</header>
+
+        <script src="/Scripts/render-planet.js" defer></script>
+        <script src="/Scripts/update-ui.js" defer></script>
+        <script src="/Scripts/scripts.js" defer></script>
+        <script src="/Scripts/facility-definitions.js" defer></script>
+        <script src="/Scripts/propagate-elements.js" defer></script>
+        <script>
+            function switchTabs(focusedTab, tabList){
+                for (let tab of tabList){
+                    document.getElementById(tab).style = "height:0px;overflow:hidden;";
+                }
+                document.getElementById(focusedTab).style="height:100%;overflow-y:scroll;";
+            }
+        </script>
+
+    </body>
+
+</html>

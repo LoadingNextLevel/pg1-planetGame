@@ -1,0 +1,206 @@
+:root{
+    /*--primGrad: linear-gradient(22.5deg, rgba(255, 255, 255,0.25), rgba(0, 0, 0,0.25));*/
+    --primGrad: radial-gradient(250% 125% at 100% 100%, hsla(153, 0%, 100%, 0.5) 15%, hsla(240, 0%, 100%, 0.125) 50%),
+                radial-gradient(250% 125% at 0% 0%, hsla(118, 0%, 100%, 0.3) 15%, hsla(141, 0%, 36%, 0.0) 50%);
+    --secGrad: linear-gradient(22.5deg, rgba(255, 255, 255,0.25), rgba(0, 0, 0,0.25));
+	/*--tertGrad: linear-gradient(22.5deg, #bb9cff, #62e5ff);*/
+	--tertGrad: linear-gradient(22.5deg, #410c46, #005669);
+    --greenGlossButton: radial-gradient(250% 200% at 50% 100%, rgba(160, 255, 212, 0.75) 15%, rgba(0, 0, 255, 0.0) 25%), radial-gradient(250% 150% at 50% 0%, rgba(137, 255, 133, 0.6) 15%, rgba(0, 185, 65, 0.9) 25%);
+    --redGlossButton: radial-gradient(250% 200% at 50% 100%, hsla(350, 100%, 81%, 0.5) 15%, hsla(350, 100%, 50%, 0) 25%), radial-gradient(250% 150% at 50% 0%, hsla(350, 100%, 76%, 0.6) 15%, hsla(350, 100%, 46%, 0.9) 25%);
+    --blueGlossButton: radial-gradient(250% 200% at 50% 100%, hsla(203, 100%, 81%, 0.75) 15%, hsla(203, 100%, 50%, 0) 25%), radial-gradient(250% 150% at 50% 0%, hsla(203, 100%, 76%, 0.6) 15%, hsla(203, 100%, 46%, 0.9) 25%);
+    /*--primGrad: linear-gradient(22.5deg, rgba(41, 255, 223,0.25), rgba(79, 129, 183,0.25));
+    --secGrad: linear-gradient(22.5deg, rgba(189, 122, 213,0.25), rgba(38, 27, 95,0.25));
+    --tertGrad: linear-gradient(22.5deg, #d8c1db, #b1e8ea);*/
+    --oceanTransition: 1;
+}
+body{
+    position: fixed;
+    top: 0px;
+    bottom: 0px;
+    left:0px;
+    right: 0px;
+    background-image: url("/Resources/BackgroundRender.gif"), var(--tertGrad);
+    background-size: 192px, auto;
+    background-repeat:repeat, repeat-x;
+    background-blend-mode:soft-light, normal;
+    background-attachment: fixed;
+    margin: 16px;
+}
+canvas{
+    position: fixed;
+    left: calc(50vw - 256px);
+}
+*{
+	font-family:monospace;
+}
+header,.ContainerDecor,div.planetView_ContainerDiv{
+    border-radius:12px;
+    margin:12px;
+    background-image: var(--primGrad);
+    box-shadow: inset white 0.5px 1px 1px, inset rgba(0,0,0,0.25) -1px -1px 4px;
+    backdrop-filter:blur(8px) saturate(200%) brightness(125%);
+    overflow: clip;
+}
+.productionSelectionContainer{
+    margin-bottom: 12px;
+}
+h3{
+    font-size:16px;
+    font-weight: normal;
+    border-bottom: rgba(0,0,0,0.25) 1.5px solid;
+    border-top: white 0.5px solid;
+    background-color:rgba(255,255,255,0.5);
+}
+.ContainerDecor{
+    margin-bottom: 0px;
+}
+div{
+    transition: width, 0.25s;
+}
+div.planetView_ContainerDiv{
+    height:auto;
+    text-align: center;
+    transition: background-image;
+    display: flex;
+}
+section{
+    border-radius: 0px 12px 12px 0px;
+    border: rgba(255,255,255,0.5) 2px solid;
+    background-color: rgba(255,255,255,0.25);
+    border-left: none;
+    padding:8px;
+    margin: 8px;
+    margin-left: 0px;
+    white-space: pre-line;
+}
+details{
+    width:100%;
+    margin:0px;
+}
+summary{
+    margin: 8px;
+    margin-left: 0px;
+    font-weight: normal;
+    font-size:12px;
+    transition: background-color, 0.25s;
+    background-color:rgba(255,255,255,0.5);
+    text-align: left;
+    border-radius: 0px 12px 12px 0px;
+    border-bottom: rgba(0,0,0,0.25) 1.5px solid;
+    border-top: white 0.5px solid;
+    width: 80%;
+    padding: 12px;
+}
+summary:hover{
+    background-color: rgba(255,255,255,0.75);
+    /*backdrop-filter:brightness(130%);*/
+}
+span{
+    mix-blend-mode: hard-light;
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    color: rgba(0,0,0,0.7);
+    text-shadow: 1px 1px rgba(255,255,255,0.5);
+    font-size: 12px;
+    font-weight: bolder;
+}
+button,h3{
+    /*color: white;*/
+    border:none;
+    /*background-color: rgba(0,0,0,0);*/
+    padding:8px;
+    display: block;
+    text-align: left;
+    /*float:right;*/
+}
+button{
+    background-image: var(--blueGlossButton);
+    border-radius: 12px;
+    box-shadow: inset white 1px 2px 2px, inset rgba(0,0,0,0.5) -0.5px -2px 2px;
+    scale: 100%;
+    /*float:right;*/
+    transition: scale, 0.25s;
+    margin: 12px;
+    margin-left: 0px;
+}
+button:hover{
+    scale: 110%;
+    background-color:rgba(255,255,255,0.5);
+    border: inset solid white 2px;
+}
+button:active{
+    opacity: 100%;
+    scale: 90%;
+}
+button.facility{
+    background-image: var(--greenGlossButton);
+}
+p{
+    text-align: right;
+    margin:8px;
+    margin-right: 0px;
+    padding:8px;
+    font-size: 16px;
+    border: rgba(255,255,255,0.5) solid 2px;
+    border-right: none;
+    background-color: rgba(255,255,255,0.25);
+    border-radius: 12px 0px 0px 12px;
+    float:right;
+    font-family: monospace;
+    white-space: pre-line;
+}
+div.planet_container{
+    margin: 0px;
+    width: 256px;
+    height: 256px;
+    border-radius: 12px;
+    background-color:rgba(0, 0, 0, 0.6);
+    background-image: url("/Resources/Ocean_SpriteSheet.png");
+    background-size: 12288px 256px;
+    background-position: calc(-256px * var(--oceanTransition)) 0px;
+    /*border-left: white solid 0.5px;
+    border-right: white solid 0.5px;*/
+}
+h2{
+    padding: 4px;
+    margin: 0px;
+    font-size: 20px;
+    font-weight: lighter;
+    text-align: center;
+    background-color:rgba(255,255,255,0.5);
+    mix-blend-mode: luminosity;
+    border-top:solid white 0.5px;
+    border-bottom: solid rgba(0,0,0,0.125) 0.5px;
+    border-radius:12px 12px 0px 0px;
+    margin-top:0px;
+}
+h4{
+    font-size: 12px;
+    font-weight: normal;
+    text-align: left;
+    margin: 0px;
+    padding: 0px;
+}
+h5{
+    text-align: left;
+    float: left;
+    width: 100%;
+    margin: 0px;
+    padding: 0px;
+}
+caption{
+    text-align: left;
+    width: 100%;
+    display: flex;
+    margin: 0px;
+    float:left;
+}
+a{
+    display: flex;
+    flex-grow: 1;
+    font-size: 16px;
+    margin:-4px;
+    padding:4px;
+}
+a:hover{
+    background-color: rgba(255,255,255,0.5);
+}
