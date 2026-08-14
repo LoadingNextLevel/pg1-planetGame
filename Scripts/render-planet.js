@@ -255,8 +255,8 @@ function renderScene(gl, shaderProgram, timeUniformLocation,waterLevelUniformLoc
     u_time += (1.0/30.0);
     gl.useProgram(shaderProgram);
     gl.uniform1f(timeUniformLocation, u_time);
-    gl.uniform1f(waterLevelUniformLocation,worldResources.get("water") / 1000);
-    gl.uniform1f(atmoLevelUniformLocation,worldResources.get("atmosphere") / 1000);
+    gl.uniform1f(waterLevelUniformLocation,gameState.worldResources.get("water") / 1000);
+    gl.uniform1f(atmoLevelUniformLocation,gameState.worldResources.get("atmosphere") / 1000);
     const primitiveType = gl.TRIANGLES;
     const offset = 0;
     const count = 6;

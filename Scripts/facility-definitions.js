@@ -1,29 +1,31 @@
 "use strict"
 
+/*
 
-//________________________________________________________________________________________________MATERIAL REFINEMENT
+FACILITY PRODUCTION:
+RESOURCES: METALS; MINERALS; POLYMERS; ENERGY; HEAT; WATER; ATMOSPHERE; BIOMASS; BIODIVERSITY?; POLLUTION;
 
-const manualPolymerSynthesis = new ProductionFacility(
-    false,
-    6,
-    "Manual Polymer Synthesis",
-    "Facility where imported chemicals are mixed by hand in order to produce advanced polymers used in construction.",
-    new Map(),
-    new Map(),
-    new Map([
-        ["polymers", 1],
-    ]),
-)
+STARTING RESOURCES: METALS: 12; MINERALS: 14; POLYMERS: 8; ENERGY: 0; HEAT: 0; WATER:0; ATMO:0; BIOMASS: 0; BIODIVERSITY: 0; POLLUTION: 0;
+
+/ENERGY/MINING/     /PRODUCTION/        /ADJUSTMENT/CLEANUP/
+TIER 1
+
+
+
+
+*/
 
 //________________________________________________________________________________________________POWER GENERATION
 
-const batteryBackup = new ProductionFacility(
+const backupSolarBattery = new ProductionFacility(
     false,
     8,
-    "Battery Backup Facility",
-    "Provides inneficient energy production through offworld import.",
+    "Backup Solar Battery",
+    "Single solar powered backup battery provides slow but reliable energy production.",
     new Map([
-        ["polymers", 6],
+        ["metals", 8],
+        ["minerals", 12],
+        ["polymers", 2],
     ]),
     new Map(),
     new Map([
@@ -37,9 +39,9 @@ const coalPowerplant = new ProductionFacility(
     "Coal Powerplant",
     "A primitive coal-burning powerplant. Produces pollution and energy with small amounts of energy as a byproduct.",
     new Map([
-        ["metals", 3],
-        ["minerals", 6],
-        ["polymers", 4]
+        ["metals", 14],
+        ["minerals", 12],
+        ["polymers", 8]
     ]),
     new Map([
         ["minerals",2],
@@ -71,6 +73,7 @@ const mineralMine = new ProductionFacility(
     "Mineral Mine",
     "An industrial mining site which collects raw metals useful for manufacturing. Produces heat and pollutants as a byproduct.",
     new Map([
+        ["metals", 4],
         ["energy",6],
         ["polymers", 8],
     ]),
@@ -83,6 +86,27 @@ const mineralMine = new ProductionFacility(
     ]),
 );
 
+//________________________________________________________________________________________________MATERIAL REFINEMENT
+
+const polymerSynthesis = new ProductionFacility(
+    false,
+    6,
+    "Polymer Synthesis",
+    "Facility where minerals are mixed in order to synthesize advanced biodegradable polymers.",
+    new Map([
+        ["minerals", 24],
+        ["metals", 18],
+        ["energy", 16],
+    ]),
+    new Map([
+        ["minerals", 1],
+        ["energy", 1],
+        ["water", 1],
+    ]),
+    new Map([
+        ["polymers", 1],
+    ]),
+)
 
 //________________________________________________________________________________________________CLIMATE MODIFICATION
 
@@ -103,14 +127,14 @@ const evaporativeAtmoGen = new ProductionFacility(
     ]),
     new Map([
         ["atmosphere", 3],
-        ["heat", 2],
-        ["pollution", 1],
+        ["pollution", 3],
     ])
 );
 
 //________________________________________________________________________________________________HEAT MANAGMENT
 
-const heatMitigation = new ProductionFacility(
+
+/*const heatMitigation = new ProductionFacility(
     false,
     4,
     "Heat Mitigation Facility IDK",
@@ -121,14 +145,14 @@ const heatMitigation = new ProductionFacility(
         ["energy", 14],
     ]),
     new Map([
-        ["heat", 14],
+        ["heat", 14], // maybe change to pollution and remove heat?
         ["energy", 24],
         ["water", 14],
     ]),
     new Map([
         ["atmosphere", 2],
     ])
-)
+)*/
 
 //________________________________________________________________________________________________WATER INDUCTION
 
@@ -159,7 +183,7 @@ const waterProduction = new ProductionFacility(
 
 //________________________________________________________________________________________________POLLUTION CLEANUP
 
-const pollutionRecycler = new ProductionFacility(
+/*const pollutionRecycler = new ProductionFacility(
     false,
     7,
     "Pollution Recycler",
@@ -178,7 +202,7 @@ const pollutionRecycler = new ProductionFacility(
         ["minerals", 3],
         ["metals", 6],
     ])
-)
+)*/
 
 
 

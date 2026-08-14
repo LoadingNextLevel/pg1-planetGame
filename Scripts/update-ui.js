@@ -1,3 +1,17 @@
+"use strict";
+
+let symbolMap = new Map([
+    ["metals", "🪨"],
+    ["minerals", "💎"],
+    ["polymers", "🧪"],
+    ["energy", "🔋"],
+    ["water", "💧"],
+    ["atmosphere", "☁️"],
+    ["biomass", "🌱"],
+    ["pollution", "⚠️"],
+    [undefined, "❓"]
+]);
+
 const gameUI = {
     resourceInventoryText: document.getElementById("resourceInventoryDisplay"),
     planetConditionsText: document.getElementById("planetConditions"),
@@ -51,19 +65,38 @@ const gameUI = {
     constructFacility: function(facilityID){
         const docConstructCard = document.getElementById("docConstructFacility" + facilityID);
         const docToConstruct = document.getElementById("docProductionFacility" + facilityID);
-        console.log(gameState.facilityList[facilityID].facilityName);
 
         docConstructCard.style.display = "none";
         //docConstructCard.style.height = "0px";
         docToConstruct.style.display = "block";
     },
-    populateResourceToken(resourceName){
-        productionQueueContainer.innerHTML +=
-        `
-            <section>
-                ${resourceName}
-                <progress value="2" max="12"></progress>
-            </section>
-        `
+    populateResourceTile(resourceName, lifespan){
+        gameState.productionQueue.add(new resourceTile(resourceName, lifespan, productionQueueContainer));
     }
- };
+};
+
+function resourceTile(resourceType, lifespan, parentContainer){
+    this.resourceType = resourceType ?? undefined;
+    this.resourceIcon = symbolMap.get(resourceType);
+    this.lifespan = lifespan;
+    this.age = 0;
+    this.parentContainer = parentContainer;
+    this.uiElement = undefined;
+    //using const since this is only called inside resourceTile on creation // otherwise i'd use this still
+    const spawnSelf = () => {
+        this.uiElement = document.createElement("object");
+        this.uiElement.innerText = this.resourceIcon;
+        parentContainer.appendChild(this.uiElement);
+    };
+    this.updateTile = () => {
+        if(this.age < this.lifespan){
+            this.age += 1;
+        }else{
+            this.uiElement.remove();
+            gameState.productionQueue.delete(this);
+            let generatedResource = new Map([[this.resourceType, 1]]);
+            gameState.produceItem(generatedResource);
+        }
+    };
+    spawnSelf();
+};

@@ -1,4 +1,4 @@
-"use strict"
+"use strict";
 //General Variables
 let tickRate = 1/60; // IN SECONDS
 let elapsedTime = 0;
@@ -73,91 +73,114 @@ let resourcesCollectionMap = new Map([
 ]);
 
 
-let worldResources = resourcesCollectionMap;
-//let facilityList = [];
-let productionTileQueue = [];
+const ResourceMath = {
+    validProduction: function(inCost, inAvailable) {
+        let valid = true;
+        for(let key of Array.from(resourcesCollectionMap.keys())){
+            if((inAvailable.get(key) ?? 0) - (inCost.get(key) ?? 0) < 0){
+                valid = false;
+            }
+        }
+        return valid;
+    },
+    subtractResources: function(inCost, inAvailable){
+        let updatedAmount = new Map();
+        for(let key of Array.from(resourcesCollectionMap.keys())){
+            let resourceAmount = (inAvailable.get(key) ?? 0) - (inCost.get(key) ?? 0);
+            updatedAmount.set(key, resourceAmount);
+        }
+        return updatedAmount;
+    },
+    addResources: function(firstMap, secondMap){
+        let updatedAmount = new Map();
+        for(let key of Array.from(resourcesCollectionMap.keys())){
+            let resourceAmount = (firstMap.get(key) ?? 0) + (secondMap.get(key) ?? 0);
+            updatedAmount.set(key, resourceAmount);
+        }
+        return updatedAmount;
+    },
+}
 
 
 function ProductionFacility(enabled, tickFrequency, facilityName, description, constructionResources, requiredResources, generatedResources) {
     this.enabled = enabled ?? true;
     this.tickFrequency = tickFrequency / tickRate ?? 12 / tickRate;
-    this.tickValue = 0;
+    this.tickValue = this.tickFrequency - 1;
     this.facilityName = facilityName ?? "Placeholder Facility Name";
     this.description = description ?? "Placeholder Facility Desc.";
     this.constructionResources = constructionResources ?? null;
     this.requiredResources = requiredResources ?? null;
     this.generatedResources = generatedResources ?? null;
     this.facilityID = 0;
-    this.factoryProduce = function(inGlobalResources){
-        const objProperties = inGlobalResources.keys();
-        let generatedAmount = new Map();
-        let productionOccured = false;
+    this.factoryProduce = function(){
         if((this.enabled && this.tickValue < this.tickFrequency)){
             this.tickValue += 1;
         }else if(this.enabled){
-            for (let resource of objProperties){
-                generatedAmount.set(resource, ((inGlobalResources.get(resource) ?? 0) - (this.requiredResources.get(resource) ?? 0) + (this.generatedResources.get(resource) ?? 0)));
-
-            };
             this.tickValue = 0;
-            if (generatedAmount.values().every(this.validProduction)){
-                for (let resource of generatedAmount.keys()){
-                    inGlobalResources.set(resource, generatedAmount.get(resource));
+            if (ResourceMath.validProduction(this.requiredResources, this.worldResources)){
+                gameState.produceItem("sub", this.requiredResources);
+                for(let entry of this.generatedResources){
+                    for(let amount = 0; amount < entry[1]; amount++){
+                        gameUI.populateResourceTile(entry[0], this.tickFrequency);
+                    }
                 }
-                productionOccured = true;
             }else{
                 toggleFacility(this.facilityID);
             };
         };
-        if(productionOccured){
-            gameState.produceItem(inGlobalResources);
-        }
-        return inGlobalResources;
-    };
-    this.validProduction = function(resource){
-        return resource >= 0;
+        return this.worldResources;
     };
     gameState.registerFacility(this);
 };
 
 
 const gameState = {
+    worldResources: resourcesCollectionMap,
     facilityList: [],
+    productionQueue: new Set(),
     registerFacility: function(inFacility){
         inFacility.facilityID = this.facilityList.push(inFacility) - 1;
         gameUI.propagateFacility(inFacility);
     },
     constructFacility: function(facilityID){
         const desiredFacility = this.facilityList[facilityID];
-        const constructRequiredResources = Array.from(desiredFacility.constructionResources.keys());
-        let canConstruct = true;
-        console.log(constructRequiredResources);
-        if(constructRequiredResources.length > 0){
-            for(let resource of constructRequiredResources){
-                console.log(resource);
-                if(worldResources.get(resource) - desiredFacility.constructionResources.get(resource) < 0 ){
-                    canConstruct = false;
-                }
-            }
-        }
-        if(canConstruct == true){
-            if(constructRequiredResources.size > 0){
-                for(let resource of constructRequiredResources){
-                    worldResources.set(resource, worldResources.get(resource) - constructRequiredResources.get(resource));
-                }
-            }
+        const constructResources = desiredFacility.constructionResources;
+        const canConstruct = ResourceMath.validProduction(constructResources, this.worldResources);
+        if(canConstruct == true){ // update this all to use the new format
             gameUI.constructFacility(desiredFacility.facilityID);
+            this.updateResources("sub", constructResources);
         }else{
             alert("Cannot build.");
         }
     },
-    updateResources: function(inGlobalResources){
-        gameUI.updateConditions(planet.listConditions(inGlobalResources));
-        gameUI.updateInventory(inGlobalResources);
+    updateResources: function(operation, adjustedAmount){
+        this.worldResources;
+        console.log(operation == "add");
+        switch(operation){
+            //________________________________________ Adds resources to the global total
+            case "add":
+                console.log("resources added");
+                this.worldResources = ResourceMath.addResources(adjustedAmount, this.worldResources);
+                break;
+            //________________________________________ Subtracts resources to the global total
+            case "sub":
+                console.log("resources subtracted");
+                this.worldResources = ResourceMath.subtractResources(adjustedAmount, this.worldResources);
+                break;
+        }
+        
+        gameUI.updateConditions(planet.listConditions(this.worldResources));
+        gameUI.updateInventory(this.worldResources);
+        console.log("resources updated");
+        return this.worldResources;
+
     },
-    produceItem: function(inItems){
-        this.updateResources(inItems);
-    },
+    /*produceItem: function(inItems){
+        const updatedAmount = ResourceMath.addResources(this.worldResources, inItems);
+        console.log(updatedAmount);
+        this.updateResources(updatedAmount);
+        return updatedAmount;
+    },*/
 };
 
 
@@ -176,7 +199,11 @@ function toggleFacility(facilityID){
 
 
 function initializeGame(){
-    gameState.updateResources(worldResources);
+    gameState.updateResources("add", new Map([
+        ["metals", 12],
+        ["minerals", 14],
+        ["polymers", 10]
+    ]));
     window.setInterval(mainTick, tickRate * 1000);
     initPlanetRender();
 }
@@ -188,13 +215,13 @@ function mainTick(){
     dynamicValue.textContent = elapsedTime;
 
     for(let prodFacility of gameState.facilityList){
-        worldResources = prodFacility.factoryProduce(worldResources);
+        gameState.worldResources = prodFacility.factoryProduce();
     };
 
-    for(let tile of productionTileQueue){
-        tile.updateTile(tickRate);
+    for(let queuedResource of gameState.productionQueue){
+        queuedResource.updateTile();
     }
-    //productionTile.executeTiles();
+
 
     return 0;
 

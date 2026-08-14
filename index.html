@@ -32,9 +32,9 @@
                 <h2>
                     <!--Facility Production Tabs-->
                     <nav style="display:flex;flex-direction:row;justify-content:space-between;">
-                        <a onclick="switchTabs('Construction-Container',['Construction-Container','Facility-Container'])"><img title="Construction" alt="🏗️"></img></a>
-                        <a onclick="switchTabs('Facility-Container',['Construction-Container','Facility-Container'])"><img title="Facilities" alt="🏭"></img></a>
-                        <a onclick=""><img title="Filter" alt="🔍"></img></a>
+                        <a onclick="switchTabs('Construction-Container',['Construction-Container','Facility-Container'])"><img title="Construction" alt="🏗️ Build:"></img></a>
+                        <a onclick="switchTabs('Facility-Container',['Construction-Container','Facility-Container'])"><img title="Facilities" alt="🏭 Facilities:"></img></a>
+                        <a onclick="" style="display:none;"><img title="Filter" alt="🔍"></img></a>
                     </nav>
                     <!--Facility Filters-->
                     <!--
@@ -79,10 +79,10 @@
                 </div>
 
                 <!-- Production Queue -->
-                <div class="ContainerDecor" style="width:25vw;display:none;flex-direction:column;overflow:hidden;width:25vw;flex-grow:1;">
+                <div class="ContainerDecor" style="width:25vw;display:flex;flex-direction:column;overflow:hidden;width:25vw;flex-grow:1;">
                     <h2>Production Queue:</h2>
-                    <div id="productionQueueContainer" style="overflow-y:scroll;flex-direction:column;display:flex;flex-grow:1;">
-                        
+                    <div id="productionQueueContainer" style="overflow-y:scroll;flex-direction:row;display:flex;flex-grow:1;flex-wrap:wrap;">
+
                     </div>
                 </div>
             </div>
@@ -99,7 +99,6 @@
         <script src="/Scripts/update-ui.js" defer></script>
         <script src="/Scripts/scripts.js" defer></script>
         <script src="/Scripts/facility-definitions.js" defer></script>
-        <script src="/Scripts/propagate-elements.js" defer></script>
         <script>
             function switchTabs(focusedTab, tabList){
                 for (let tab of tabList){
