@@ -12,12 +12,13 @@ const planet = {
         const condWater = inGlobalResources.get("water");
         const condHeat = inGlobalResources.get("heat");
         switch(true){
-            case(condAtmo >= 1050):
+            case(condAtmo >= 1025):
                 conditionsList = "Excessive Atmosphere"
-            case(condAtmo >= 950):
+                break;
+            case(condAtmo >= 975):
                 conditionsList = "Ideal Atmosphere"
                 break;
-            case (condAtmo >= 50):
+            case (condAtmo >= 200):
                 conditionsList = "Insufficient Atmosphere"
                 break;
             case (condAtmo > 0):
@@ -31,16 +32,16 @@ const planet = {
             conditionsList += "\n\n Severe Day/Night Temperature Variance"
         }
         switch(true){
-            case(condWater >= 750):
+            case(condWater >= 800):
                 conditionsList += "\n\nExcessive Surface Water";
                 break;
-            case(condWater >= 550):
+            case(condWater >= 725):
                 conditionsList += "\n\nHigh Surface Water Content";
                 break;
-            case(condWater >= 450):
+            case(condWater >= 675):
                 conditionsList += "\n\nIdeal Surface Water";
                 break;
-            case(condWater >= 200):
+            case(condWater >= 500):
                 conditionsList += "\n\nInsufficient Surface Water";
                 break;
             case(condWater > 0):
@@ -108,17 +109,17 @@ function ProductionFacility(enabled, tickFrequency, facilityName, description, c
     this.tickValue = this.tickFrequency - 1;
     this.facilityName = facilityName ?? "Placeholder Facility Name";
     this.description = description ?? "Placeholder Facility Desc.";
-    this.constructionResources = constructionResources ?? null;
-    this.requiredResources = requiredResources ?? null;
-    this.generatedResources = generatedResources ?? null;
+    this.constructionResources = constructionResources ?? new Map();
+    this.requiredResources = requiredResources ?? new Map();
+    this.generatedResources = generatedResources ?? new Map();
     this.facilityID = 0;
     this.factoryProduce = function(){
         if((this.enabled && this.tickValue < this.tickFrequency)){
             this.tickValue += 1;
         }else if(this.enabled){
             this.tickValue = 0;
-            if (ResourceMath.validProduction(this.requiredResources, this.worldResources)){
-                gameState.produceItem("sub", this.requiredResources);
+            if (ResourceMath.validProduction(this.requiredResources, gameState.worldResources)){
+                gameState.updateResources("sub", this.requiredResources);
                 for(let entry of this.generatedResources){
                     for(let amount = 0; amount < entry[1]; amount++){
                         gameUI.populateResourceTile(entry[0], this.tickFrequency);
@@ -128,7 +129,7 @@ function ProductionFacility(enabled, tickFrequency, facilityName, description, c
                 toggleFacility(this.facilityID);
             };
         };
-        return this.worldResources;
+        return gameState.worldResources;
     };
     gameState.registerFacility(this);
 };
@@ -202,7 +203,9 @@ function initializeGame(){
     gameState.updateResources("add", new Map([
         ["metals", 12],
         ["minerals", 14],
-        ["polymers", 10]
+        ["polymers", 10],
+        ["atmosphere", 1000],
+        ["water", 710],
     ]));
     window.setInterval(mainTick, tickRate * 1000);
     initPlanetRender();

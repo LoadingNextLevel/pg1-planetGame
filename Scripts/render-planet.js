@@ -62,6 +62,22 @@ float noise(vec2 uv, vec2 scale){
     return noise;
 }
 
+const int OCTAVES = 32;
+
+float fbm(vec2 uv, vec2 scale, float lacunarity){
+    float value = 0.;
+    float amp = .5;
+    float freq = 0.;
+    vec2 localUV = uv;
+
+    for(int i = 0; i < OCTAVES; i++){
+        value += amp * noise(localUV, scale);
+        localUV *= lacunarity;
+        amp *= .5;
+    }
+    return value;
+}
+
 float sdSphere(vec3 p, float r){
     vec3 offset = vec3(0,0,-2);
     return length(p - offset) - r;
@@ -144,17 +160,17 @@ void main()
         vec3 lightDir = normalize(lightPos - p);
         float dif = clamp(dot(normal, lightDir),0.,.9);
         dif = pow(dif,2.);
-        atmoCol = pow(vec4(vec3(2. * (sqrt(pow(uv.x,2.)+pow(uv.y,2.)))),1.),vec4(8.));
+        atmoCol = pow(vec4(vec3(2. * (sqrt(pow(uv.x,2.)+pow(uv.y,2.)))),1.),vec4(12.));
         atmoCol += vec4(dif);
         atmoCol *= vec4(0.4,0.75,1.,1.) * vec4(atmo_blend * 2.5);
-        atmoCol *= vec4(pow(sqrt(pow(uv.x,2.)+pow(uv.y,2.)) * 2.5 ,4.));
+        atmoCol *= vec4(pow(sqrt(pow(uv.x,2.)+pow(uv.y,2.)) * 2.5 ,4.) / 3.0);
     }
 
     vec4 metalShading = col * col + vec4(pow(col.x,42.));
     
 
-    vec4 waterRender = vec4(0.,0.4,0.65,1.);
-    vec4 landRender = vec4(.76,.4,.2,1.);
+    vec4 waterRender = vec4(1.);
+    vec4 landRender = vec4(.76,.45,.35,1.);
     vec4 bioRender = vec4(.4,.7,.35,1.);
 
     landRender *= diffuseShading;
@@ -175,16 +191,20 @@ void main()
         //atmoColor = vec4(0,0,0,0);
     }
 
-    atmoColor = vec4(pow(atmoColor.x,3.1415)) * vec4(0.4,0.75,1.,1.) * vec4(u_atmoLevel * 2.);
+    atmoColor = vec4(pow(atmoColor.x,.1415)) * vec4(0.4,0.75,1.,1.) * vec4(u_atmoLevel * 2.);
 
-    float landNoise = (noise(sphereUV, vec2(148.,132.)) + noise(sphereUV, vec2(76.,87.)) + noise(sphereUV, vec2(30.,32.))) / 3.;
-    landRender = mix(landRender,landRender * vec4(vec3((noise(sphereUV, vec2(142.,160.))+ noise(sphereUV, vec2(86.,79.)) + noise(sphereUV, vec2(386.,389.))) / 3. + 0.5),1.), 0.25);
 
-    float water_blend = clamp((u_waterLevel - 0.5) * 2. + clamp(0.,1.,landNoise),0.,1.);
+    float waterNoise = fbm(sphereUV, vec2(18.), 2.8);
+    
+    waterRender *= mix(vec4(0.,0.6,0.7,1.),vec4(0.2,0.2,0.6,1.),clamp(pow(waterNoise,0.75),0.,1.));
+
+    //landRender = mix(landRender,landRender * vec4(vec3((noise(sphereUV, vec2(142.,160.))+ noise(sphereUV, vec2(86.,79.)) + noise(sphereUV, vec2(386.,389.))) / 3. + 0.5),1.), 0.25);
+    landRender = mix(landRender,landRender * vec4(vec3(fbm(sphereUV, vec2(24.), 3.)),1.), 0.3);
+
+    float water_blend = clamp(pow((u_waterLevel * 1.15 + waterNoise),28.),0.,1.);
 
     col = mix(landRender, waterRender, water_blend);
     col += atmoCol;
-    
 
     gl_FragColor = col; // Shader Output
 }
@@ -255,7 +275,8 @@ function renderScene(gl, shaderProgram, timeUniformLocation,waterLevelUniformLoc
     u_time += (1.0/30.0);
     gl.useProgram(shaderProgram);
     gl.uniform1f(timeUniformLocation, u_time);
-    gl.uniform1f(waterLevelUniformLocation,gameState.worldResources.get("water") / 1000);
+    gl.uniform1f(waterLevelUniformLocation,gameState.worldResources.get("water") / 1420);
+    //gl.uniform1f(waterLevelUniformLocation,0.25);
     gl.uniform1f(atmoLevelUniformLocation,gameState.worldResources.get("atmosphere") / 1000);
     const primitiveType = gl.TRIANGLES;
     const offset = 0;

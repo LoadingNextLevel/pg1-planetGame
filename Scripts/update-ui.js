@@ -71,7 +71,7 @@ const gameUI = {
         docToConstruct.style.display = "block";
     },
     populateResourceTile(resourceName, lifespan){
-        gameState.productionQueue.add(new resourceTile(resourceName, lifespan, productionQueueContainer));
+        gameState.productionQueue.add(new resourceTile(resourceName, lifespan, this.productionQueueContainer));
     }
 };
 
@@ -91,11 +91,14 @@ function resourceTile(resourceType, lifespan, parentContainer){
     this.updateTile = () => {
         if(this.age < this.lifespan){
             this.age += 1;
+            // This works... but do I want to normalize it? So that the transition in/out is consistent irrespective of the lifespan of the tile?
+            const interpolation = Math.pow(Math.sin(this.age/this.lifespan * 3.1415),0.125);
+            this.uiElement.style.scale = interpolation;
         }else{
             this.uiElement.remove();
             gameState.productionQueue.delete(this);
             let generatedResource = new Map([[this.resourceType, 1]]);
-            gameState.produceItem(generatedResource);
+            gameState.updateResources("add", generatedResource);
         }
     };
     spawnSelf();

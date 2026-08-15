@@ -19,7 +19,7 @@ TIER 1
 
 const backupSolarBattery = new ProductionFacility(
     false,
-    8,
+    4,
     "Backup Solar Battery",
     "Single solar powered backup battery provides slow but reliable energy production.",
     new Map([
@@ -44,11 +44,11 @@ const coalPowerplant = new ProductionFacility(
         ["polymers", 8]
     ]),
     new Map([
-        ["minerals",2],
+        ["minerals",1],
     ]),
     new Map([
         ["energy",2],
-        ["heat",1],
+        ["pollution",1],
     ]),
 );
 
@@ -101,12 +101,12 @@ const polymerSynthesis = new ProductionFacility(
     new Map([
         ["minerals", 1],
         ["energy", 1],
-        ["water", 1],
     ]),
     new Map([
         ["polymers", 1],
     ]),
 )
+        /*["water", 1], ------Maybe reintroduce when projects are implimented as a small tutorial where a project can make a few polimers for construction once?*/
 
 //________________________________________________________________________________________________CLIMATE MODIFICATION
 
